@@ -4,9 +4,10 @@
  */
 import { promisify } from 'util'
 import { exec } from 'child_process'
-import { spawn } from 'node:child_process'
+import { spawn, execFile } from 'node:child_process'
 
 const execAsync = promisify(exec)
+const execFileAsync = promisify(execFile)
 
 export async function hasAptGet(): Promise<boolean> {
   try {
@@ -26,9 +27,21 @@ export async function hasPkexec(): Promise<boolean> {
   }
 }
 
+export function qualifyAptPackageName(packageName: string, architecture: string): string {
+  const arch = architecture.trim()
+  if (!arch) throw new Error('dpkg did not report a native architecture')
+  return packageName.includes(':') ? packageName : `${packageName}:${arch}`
+}
+
 export async function isAptPackageInstalled(packageName: string): Promise<boolean> {
   try {
-    const { stdout } = await execAsync("dpkg-query -W -f='${db:Status-Status}' " + packageName)
+    const { stdout: architecture } = await execFileAsync('dpkg', ['--print-architecture'])
+    const qualifiedName = qualifyAptPackageName(packageName, architecture)
+    const { stdout } = await execFileAsync('dpkg-query', [
+      '-W',
+      '-f=${db:Status-Status}',
+      qualifiedName,
+    ])
     return stdout.trim() === 'installed'
   } catch {
     return false
