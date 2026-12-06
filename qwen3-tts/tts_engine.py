@@ -263,6 +263,8 @@ def _clone_prompt(model: Any, ref_audio_path: str, ref_text: str | None) -> Any:
     generated the sentence. Without a transcript we fall back to x-vector only.
     """
     icl = bool(ref_text and ref_text.strip())
+    if ".." in ref_audio_path:
+        raise Exception("Invalid file path")
     try:
         with open(ref_audio_path, "rb") as fh:
             digest = hashlib.sha256(fh.read()).hexdigest()

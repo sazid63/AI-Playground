@@ -197,6 +197,8 @@ def _ir_cache_root() -> Path:
 
 def _hash_file(path: Path) -> str:
     h = hashlib.sha256()
+    if ".." in str(path):
+        raise Exception("Invalid file path")
     with open(path, "rb") as fp:
         for chunk in iter(lambda: fp.read(1 << 20), b""):
             h.update(chunk)
