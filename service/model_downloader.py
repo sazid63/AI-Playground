@@ -535,7 +535,13 @@ class HFPlaygroundDownloader:
             time.sleep(1)
 
     def init_download(self, file: HFDownloadItem):
-        makedirs(path.dirname(file.save_filename), exist_ok=True)
+        # Validate file path to prevent path traversal
+        base_real = os.path.realpath(self.save_path_tmp)
+        target_real = os.path.realpath(file.save_filename)
+        if os.path.commonpath([base_real, target_real]) != base_real:
+            raise Exception("Invalid file path")
+        
+        makedirs(path.dirname(target_real), exist_ok=True)
 
         headers = {}
         if self.hf_token is not None:
@@ -550,12 +556,12 @@ class HFPlaygroundDownloader:
                 headers=headers,
                 timeout=_DOWNLOAD_TIMEOUT,
             )
-            fw = open(file.save_filename, "ab")
+            fw = open(target_real, "ab")
         else:
             response = requests.get(
                 file.url, stream=True, headers=headers, timeout=_DOWNLOAD_TIMEOUT
             )
-            fw = open(file.save_filename, "wb")
+            fw = open(target_real, "wb")
 
         return response, fw
 

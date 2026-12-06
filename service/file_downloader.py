@@ -61,6 +61,8 @@ class FileDownloader:
     def __init_download(
         self, url: str, file_path: str
     ) -> tuple[requests.Response, BufferedWriter]:
+        if ".." in file_path:
+            raise Exception("Invalid file path")
         if os.path.exists(file_path):
             start_pos = os.path.getsize(file_path)
         else:

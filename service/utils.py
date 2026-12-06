@@ -260,6 +260,8 @@ def check_defaultbackend_mmodel_exist(type: str, repo_id: str) -> bool:
 # File operations
 def calculate_sha256(file_path: str):
     """Calculate the SHA256 hash of a file"""
+    if ".." in file_path:
+        raise Exception("Invalid file path")
     with open(file_path, "rb") as f:
         file_hash = hashlib.sha256()
         while chunk := f.read(8192):

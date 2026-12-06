@@ -128,6 +128,8 @@ class ChannelBase:
 
     def persist_identity(self, value: str) -> None:
         try:
+            if ".." in str(self._identity_file):
+                raise Exception("Invalid file path")
             self._identity_file.write_text(value)
         except Exception as exc:
             # Best-effort: filesystem issues should not crash the bot.
